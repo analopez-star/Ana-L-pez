@@ -640,7 +640,9 @@
       const H_IMP = ['había', 'habías', 'había', 'habíamos', 'habíais', 'habían'];
       const H_FUT = ['habré', 'habrás', 'habrá', 'habremos', 'habréis', 'habrán'];
       const H_COND = ['habría', 'habrías', 'habría', 'habríamos', 'habríais', 'habrían'];
+      const ES_RP = ['me', 'te', 'se', 'nos', 'os', 'se'];
       const esC = (aux, pp) => aux.map(a => `${a} ${pp}`);
+      const esRC = (aux, pp) => aux.map((a, i) => `${ES_RP[i]} ${a} ${pp}`);
 
       const esAr = (s, pp) => {
         const p = pp || `${s}ado`;
@@ -947,6 +949,120 @@
           fr: { present: ['achète', 'achètes', 'achète', 'achetons', 'achetez', 'achètent'], imparfait: frImp('achet'), futur_simple: frFut('achèter'), conditionnel_present: frCond('achèter'), subjonctif_present: ['achète', 'achètes', 'achète', 'achetions', 'achetiez', 'achètent'], imperatif: ['achète', 'achetons', 'achetez'] },
           es: esAr('compr'),
           note: 'Cambia «e»→«è» ante sílaba muda (j’achète) y también en futuro y condicional (j’achèterai).'
+        },
+        {
+          id: 'jouer', inf: 'jouer', esInf: 'jugar / tocar', aux: 'avoir', pp: 'joué',
+          fr: frEr('jou'),
+          es: { present: ['juego', 'juegas', 'juega', 'jugamos', 'jugáis', 'juegan'], passe_simple: ['jugué', 'jugaste', 'jugó', 'jugamos', 'jugasteis', 'jugaron'], passe_compose: esC(H_PRES, 'jugado'), imparfait: ['jugaba', 'jugabas', 'jugaba', 'jugábamos', 'jugabais', 'jugaban'], plus_que_parfait: esC(H_IMP, 'jugado'), futur_simple: ['jugaré', 'jugarás', 'jugará', 'jugaremos', 'jugaréis', 'jugarán'], futur_anterieur: esC(H_FUT, 'jugado'), conditionnel_present: ['jugaría', 'jugarías', 'jugaría', 'jugaríamos', 'jugaríais', 'jugarían'], conditionnel_passe: esC(H_COND, 'jugado'), subjonctif_present: ['juegue', 'juegues', 'juegue', 'juguemos', 'juguéis', 'jueguen'], imperatif: ['juega', 'juguemos', 'jugad'] }
+        },
+        {
+          id: 'se_plaindre', inf: 'se plaindre', esInf: 'quejarse', reflexive: true, aux: 'être', pp: 'plaint',
+          fr: { present: ['plains', 'plains', 'plaint', 'plaignons', 'plaignez', 'plaignent'], imparfait: frImp('plaign'), futur_simple: frFut('plaindr'), conditionnel_present: frCond('plaindr'), subjonctif_present: ['plaigne', 'plaignes', 'plaigne', 'plaignions', 'plaigniez', 'plaignent'], imperatif: ['plains-toi', 'plaignons-nous', 'plaignez-vous'] },
+          es: { present: ['me quejo', 'te quejas', 'se queja', 'nos quejamos', 'os quejáis', 'se quejan'], passe_simple: ['me quejé', 'te quejaste', 'se quejó', 'nos quejamos', 'os quejasteis', 'se quejaron'], passe_compose: esRC(H_PRES, 'quejado'), imparfait: ['me quejaba', 'te quejabas', 'se quejaba', 'nos quejábamos', 'os quejabais', 'se quejaban'], plus_que_parfait: esRC(H_IMP, 'quejado'), futur_simple: ['me quejaré', 'te quejarás', 'se quejará', 'nos quejaremos', 'os quejaréis', 'se quejarán'], futur_anterieur: esRC(H_FUT, 'quejado'), conditionnel_present: ['me quejaría', 'te quejarías', 'se quejaría', 'nos quejaríamos', 'os quejaríais', 'se quejarían'], conditionnel_passe: esRC(H_COND, 'quejado'), subjonctif_present: ['me queje', 'te quejes', 'se queje', 'nos quejemos', 'os quejéis', 'se quejen'], imperatif: ['quéjate', 'quejémonos', 'quejaos'] },
+          note: 'Verbo en -aindre y pronominal: cambia «nd»→«gn» en plural/imperfecto/subjuntivo (nous nous plaignons), participio «plaint» y auxiliar «être».'
+        },
+        {
+          id: 'etendre', inf: 'étendre', esInf: 'extender / tender', aux: 'avoir', pp: 'étendu',
+          fr: { present: ['étends', 'étends', 'étend', 'étendons', 'étendez', 'étendent'], imparfait: frImp('étend'), futur_simple: frFut('étendr'), conditionnel_present: frCond('étendr'), subjonctif_present: ['étende', 'étendes', 'étende', 'étendions', 'étendiez', 'étendent'], imperatif: ['étends', 'étendons', 'étendez'] },
+          es: { present: ['extiendo', 'extiendes', 'extiende', 'extendemos', 'extendéis', 'extienden'], passe_simple: ['extendí', 'extendiste', 'extendió', 'extendimos', 'extendisteis', 'extendieron'], passe_compose: esC(H_PRES, 'extendido'), imparfait: ['extendía', 'extendías', 'extendía', 'extendíamos', 'extendíais', 'extendían'], plus_que_parfait: esC(H_IMP, 'extendido'), futur_simple: ['extenderé', 'extenderás', 'extenderá', 'extenderemos', 'extenderéis', 'extenderán'], futur_anterieur: esC(H_FUT, 'extendido'), conditionnel_present: ['extendería', 'extenderías', 'extendería', 'extenderíamos', 'extenderíais', 'extenderían'], conditionnel_passe: esC(H_COND, 'extendido'), subjonctif_present: ['extienda', 'extiendas', 'extienda', 'extendamos', 'extendáis', 'extiendan'], imperatif: ['extiende', 'extendamos', 'extended'] },
+          note: 'Modelo en -dre (como attendre): sin -t en 3.ª persona (il étend) y participio «étendu».'
+        },
+        {
+          id: 'atteindre', inf: 'atteindre', esInf: 'alcanzar', aux: 'avoir', pp: 'atteint',
+          fr: { present: ['atteins', 'atteins', 'atteint', 'atteignons', 'atteignez', 'atteignent'], imparfait: frImp('atteign'), futur_simple: frFut('atteindr'), conditionnel_present: frCond('atteindr'), subjonctif_present: ['atteigne', 'atteignes', 'atteigne', 'atteignions', 'atteigniez', 'atteignent'], imperatif: ['atteins', 'atteignons', 'atteignez'] },
+          es: { present: ['alcanzo', 'alcanzas', 'alcanza', 'alcanzamos', 'alcanzáis', 'alcanzan'], passe_simple: ['alcancé', 'alcanzaste', 'alcanzó', 'alcanzamos', 'alcanzasteis', 'alcanzaron'], passe_compose: esC(H_PRES, 'alcanzado'), imparfait: ['alcanzaba', 'alcanzabas', 'alcanzaba', 'alcanzábamos', 'alcanzabais', 'alcanzaban'], plus_que_parfait: esC(H_IMP, 'alcanzado'), futur_simple: ['alcanzaré', 'alcanzarás', 'alcanzará', 'alcanzaremos', 'alcanzaréis', 'alcanzarán'], futur_anterieur: esC(H_FUT, 'alcanzado'), conditionnel_present: ['alcanzaría', 'alcanzarías', 'alcanzaría', 'alcanzaríamos', 'alcanzaríais', 'alcanzarían'], conditionnel_passe: esC(H_COND, 'alcanzado'), subjonctif_present: ['alcance', 'alcances', 'alcance', 'alcancemos', 'alcancéis', 'alcancen'], imperatif: ['alcanza', 'alcancemos', 'alcanzad'] },
+          note: 'Verbo en -eindre: pierde la «d» en singular (j’atteins), usa «gn» en plural (nous atteignons) y participio «atteint».'
+        },
+        {
+          id: 'eteindre', inf: 'éteindre', esInf: 'apagar', aux: 'avoir', pp: 'éteint',
+          fr: { present: ['éteins', 'éteins', 'éteint', 'éteignons', 'éteignez', 'éteignent'], imparfait: frImp('éteign'), futur_simple: frFut('éteindr'), conditionnel_present: frCond('éteindr'), subjonctif_present: ['éteigne', 'éteignes', 'éteigne', 'éteignions', 'éteigniez', 'éteignent'], imperatif: ['éteins', 'éteignons', 'éteignez'] },
+          es: { present: ['apago', 'apagas', 'apaga', 'apagamos', 'apagáis', 'apagan'], passe_simple: ['apagué', 'apagaste', 'apagó', 'apagamos', 'apagasteis', 'apagaron'], passe_compose: esC(H_PRES, 'apagado'), imparfait: ['apagaba', 'apagabas', 'apagaba', 'apagábamos', 'apagabais', 'apagaban'], plus_que_parfait: esC(H_IMP, 'apagado'), futur_simple: ['apagaré', 'apagarás', 'apagará', 'apagaremos', 'apagaréis', 'apagarán'], futur_anterieur: esC(H_FUT, 'apagado'), conditionnel_present: ['apagaría', 'apagarías', 'apagaría', 'apagaríamos', 'apagaríais', 'apagarían'], conditionnel_passe: esC(H_COND, 'apagado'), subjonctif_present: ['apague', 'apagues', 'apague', 'apaguemos', 'apaguéis', 'apaguen'], imperatif: ['apaga', 'apaguemos', 'apagad'] },
+          note: 'Como atteindre: cambia a «gn» (nous éteignons, j’éteignais) y su participio es «éteint».'
+        },
+        {
+          id: 'entendre', inf: 'entendre', esInf: 'oír / entender', aux: 'avoir', pp: 'entendu',
+          fr: { present: ['entends', 'entends', 'entend', 'entendons', 'entendez', 'entendent'], imparfait: frImp('entend'), futur_simple: frFut('entendr'), conditionnel_present: frCond('entendr'), subjonctif_present: ['entende', 'entendes', 'entende', 'entendions', 'entendiez', 'entendent'], imperatif: ['entends', 'entendons', 'entendez'] },
+          es: { present: ['oigo', 'oyes', 'oye', 'oímos', 'oís', 'oyen'], passe_simple: ['oí', 'oíste', 'oyó', 'oímos', 'oísteis', 'oyeron'], passe_compose: esC(H_PRES, 'oído'), imparfait: ['oía', 'oías', 'oía', 'oíamos', 'oíais', 'oían'], plus_que_parfait: esC(H_IMP, 'oído'), futur_simple: ['oiré', 'oirás', 'oirá', 'oiremos', 'oiréis', 'oirán'], futur_anterieur: esC(H_FUT, 'oído'), conditionnel_present: ['oiría', 'oirías', 'oiría', 'oiríamos', 'oiríais', 'oirían'], conditionnel_passe: esC(H_COND, 'oído'), subjonctif_present: ['oiga', 'oigas', 'oiga', 'oigamos', 'oigáis', 'oigan'], imperatif: ['oye', 'oigamos', 'oíd'] },
+          note: 'En francés «entendre» significa sobre todo «oír». Participio: «entendu».'
+        },
+        {
+          id: 'sentir', inf: 'sentir', esInf: 'sentir / oler', aux: 'avoir', pp: 'senti',
+          fr: { present: ['sens', 'sens', 'sent', 'sentons', 'sentez', 'sentent'], imparfait: frImp('sent'), futur_simple: frFut('sentir'), conditionnel_present: frCond('sentir'), subjonctif_present: ['sente', 'sentes', 'sente', 'sentions', 'sentiez', 'sentent'], imperatif: ['sens', 'sentons', 'sentez'] },
+          es: { present: ['siento', 'sientes', 'siente', 'sentimos', 'sentís', 'sienten'], passe_simple: ['sentí', 'sentiste', 'sintió', 'sentimos', 'sentisteis', 'sintieron'], passe_compose: esC(H_PRES, 'sentido'), imparfait: ['sentía', 'sentías', 'sentía', 'sentíamos', 'sentíais', 'sentían'], plus_que_parfait: esC(H_IMP, 'sentido'), futur_simple: ['sentiré', 'sentirás', 'sentirá', 'sentiremos', 'sentiréis', 'sentirán'], futur_anterieur: esC(H_FUT, 'sentido'), conditionnel_present: ['sentiría', 'sentirías', 'sentiría', 'sentiríamos', 'sentiríais', 'sentirían'], conditionnel_passe: esC(H_COND, 'sentido'), subjonctif_present: ['sienta', 'sientas', 'sienta', 'sintamos', 'sintáis', 'sientan'], imperatif: ['siente', 'sintamos', 'sentid'] },
+          note: 'Como partir: pierde la «t» de la raíz en singular del presente (je sens, tu sens, il sent).'
+        },
+        {
+          id: 'se_laver', inf: 'se laver', esInf: 'lavarse', reflexive: true, aux: 'être', pp: 'lavé',
+          fr: { ...frEr('lav'), imperatif: ['lave-toi', 'lavons-nous', 'lavez-vous'] },
+          es: { present: ['me lavo', 'te lavas', 'se lava', 'nos lavamos', 'os laváis', 'se lavan'], passe_simple: ['me lavé', 'te lavaste', 'se lavó', 'nos lavamos', 'os lavasteis', 'se lavaron'], passe_compose: esRC(H_PRES, 'lavado'), imparfait: ['me lavaba', 'te lavabas', 'se lavaba', 'nos lavábamos', 'os lavabais', 'se lavaban'], plus_que_parfait: esRC(H_IMP, 'lavado'), futur_simple: ['me lavaré', 'te lavarás', 'se lavará', 'nos lavaremos', 'os lavaréis', 'se lavarán'], futur_anterieur: esRC(H_FUT, 'lavado'), conditionnel_present: ['me lavaría', 'te lavarías', 'se lavaría', 'nos lavaríamos', 'os lavaríais', 'se lavarían'], conditionnel_passe: esRC(H_COND, 'lavado'), subjonctif_present: ['me lave', 'te laves', 'se lave', 'nos lavemos', 'os lavéis', 'se laven'], imperatif: ['lávate', 'lavémonos', 'lavaos'] },
+          note: 'Verbo pronominal regular (-er): usa pronombre reflexivo y auxiliar «être» en compuestos (je me suis lavé).'
+        },
+        {
+          id: 's_habiller', inf: "s'habiller", esInf: 'vestirse', reflexive: true, aux: 'être', pp: 'habillé',
+          fr: { ...frEr('habill'), imperatif: ['habille-toi', 'habillons-nous', 'habillez-vous'] },
+          es: { present: ['me visto', 'te vistes', 'se viste', 'nos vestimos', 'os vestís', 'se visten'], passe_simple: ['me vestí', 'te vestiste', 'se vistió', 'nos vestimos', 'os vestisteis', 'se vistieron'], passe_compose: esRC(H_PRES, 'vestido'), imparfait: ['me vestía', 'te vestías', 'se vestía', 'nos vestíamos', 'os vestíais', 'se vestían'], plus_que_parfait: esRC(H_IMP, 'vestido'), futur_simple: ['me vestiré', 'te vestirás', 'se vestirá', 'nos vestiremos', 'os vestiréis', 'se vestirán'], futur_anterieur: esRC(H_FUT, 'vestido'), conditionnel_present: ['me vestiría', 'te vestirías', 'se vestiría', 'nos vestiríamos', 'os vestiríais', 'se vestirían'], conditionnel_passe: esRC(H_COND, 'vestido'), subjonctif_present: ['me vista', 'te vistas', 'se vista', 'nos vistamos', 'os vistáis', 'se vistan'], imperatif: ['vístete', 'vistámonos', 'vestíos'] },
+          note: 'La «h» es muda: hace elisión con me/te/se (je m’habille, il s’habille) y usa «être» en compuestos.'
+        },
+        {
+          id: 'se_coiffer', inf: 'se coiffer', esInf: 'peinarse', reflexive: true, aux: 'être', pp: 'coiffé',
+          fr: { ...frEr('coiff'), imperatif: ['coiffe-toi', 'coiffons-nous', 'coiffez-vous'] },
+          es: { present: ['me peino', 'te peinas', 'se peina', 'nos peinamos', 'os peináis', 'se peinan'], passe_simple: ['me peiné', 'te peinaste', 'se peinó', 'nos peinamos', 'os peinasteis', 'se peinaron'], passe_compose: esRC(H_PRES, 'peinado'), imparfait: ['me peinaba', 'te peinabas', 'se peinaba', 'nos peinábamos', 'os peinabais', 'se peinaban'], plus_que_parfait: esRC(H_IMP, 'peinado'), futur_simple: ['me peinaré', 'te peinarás', 'se peinará', 'nos peinaremos', 'os peinaréis', 'se peinarán'], futur_anterieur: esRC(H_FUT, 'peinado'), conditionnel_present: ['me peinaría', 'te peinarías', 'se peinaría', 'nos peinaríamos', 'os peinaríais', 'se peinarían'], conditionnel_passe: esRC(H_COND, 'peinado'), subjonctif_present: ['me peine', 'te peines', 'se peine', 'nos peinemos', 'os peinéis', 'se peinen'], imperatif: ['péinate', 'peinémonos', 'peinaos'] },
+          note: 'Verbo pronominal regular (-er): usa pronombre reflexivo y auxiliar «être» en compuestos.'
+        },
+        {
+          id: 'monter', inf: 'monter', esInf: 'subir', aux: 'être', pp: 'monté',
+          fr: frEr('mont'),
+          es: esIr('sub'),
+          note: 'Verbo de movimiento: forma los tiempos compuestos con «être» (je suis monté).'
+        },
+        {
+          id: 'descendre', inf: 'descendre', esInf: 'bajar', aux: 'être', pp: 'descendu',
+          fr: { present: ['descends', 'descends', 'descend', 'descendons', 'descendez', 'descendent'], imparfait: frImp('descend'), futur_simple: frFut('descendr'), conditionnel_present: frCond('descendr'), subjonctif_present: ['descende', 'descendes', 'descende', 'descendions', 'descendiez', 'descendent'], imperatif: ['descends', 'descendons', 'descendez'] },
+          es: esAr('baj'),
+          note: 'Usa «être» en compuestos (je suis descendu) y participio «descendu».'
+        },
+        {
+          id: 'arriver', inf: 'arriver', esInf: 'llegar', aux: 'être', pp: 'arrivé',
+          fr: frEr('arriv'),
+          es: { present: ['llego', 'llegas', 'llega', 'llegamos', 'llegáis', 'llegan'], passe_simple: ['llegué', 'llegaste', 'llegó', 'llegamos', 'llegasteis', 'llegaron'], passe_compose: esC(H_PRES, 'llegado'), imparfait: ['llegaba', 'llegabas', 'llegaba', 'llegábamos', 'llegabais', 'llegaban'], plus_que_parfait: esC(H_IMP, 'llegado'), futur_simple: ['llegaré', 'llegarás', 'llegará', 'llegaremos', 'llegaréis', 'llegarán'], futur_anterieur: esC(H_FUT, 'llegado'), conditionnel_present: ['llegaría', 'llegarías', 'llegaría', 'llegaríamos', 'llegaríais', 'llegarían'], conditionnel_passe: esC(H_COND, 'llegado'), subjonctif_present: ['llegue', 'llegues', 'llegue', 'lleguemos', 'lleguéis', 'lleguen'], imperatif: ['llega', 'lleguemos', 'llegad'] },
+          note: 'Siempre usa el auxiliar «être» en los tiempos compuestos (il est arrivé, elle est arrivée).'
+        },
+        {
+          id: 'entrer', inf: 'entrer', esInf: 'entrar', aux: 'être', pp: 'entré',
+          fr: frEr('entr'),
+          es: esAr('entr'),
+          note: 'Verbo de movimiento: usa «être» en los tiempos compuestos (je suis entré).'
+        },
+        {
+          id: 'rentrer', inf: 'rentrer', esInf: 'regresar / volver a casa', aux: 'être', pp: 'rentré',
+          fr: frEr('rentr'),
+          es: esAr('regres'),
+          note: 'Usa «être» en los tiempos compuestos (nous sommes rentrés).'
+        },
+        {
+          id: 'se_reveiller', inf: 'se réveiller', esInf: 'despertarse', reflexive: true, aux: 'être', pp: 'réveillé',
+          fr: { ...frEr('réveill'), imperatif: ['réveille-toi', 'réveillons-nous', 'réveillez-vous'] },
+          es: { present: ['me despierto', 'te despiertas', 'se despierta', 'nos despertamos', 'os despertáis', 'se despiertan'], passe_simple: ['me desperté', 'te despertaste', 'se despertó', 'nos despertamos', 'os despertasteis', 'se despertaron'], passe_compose: esRC(H_PRES, 'despertado'), imparfait: ['me despertaba', 'te despertabas', 'se despertaba', 'nos despertábamos', 'os despertabais', 'se despertaban'], plus_que_parfait: esRC(H_IMP, 'despertado'), futur_simple: ['me despertaré', 'te despertarás', 'se despertará', 'nos despertaremos', 'os despertaréis', 'se despertarán'], futur_anterieur: esRC(H_FUT, 'despertado'), conditionnel_present: ['me despertaría', 'te despertarías', 'se despertaría', 'nos despertaríamos', 'os despertaríais', 'se despertarían'], conditionnel_passe: esRC(H_COND, 'despertado'), subjonctif_present: ['me despierte', 'te despiertes', 'se despierte', 'nos despertemos', 'os despertéis', 'se despierten'], imperatif: ['despiértate', 'despertémonos', 'despertaos'] },
+          note: 'Verbo pronominal (-er): lleva pronombre reflexivo y se conjuga con «être» en compuestos.'
+        },
+        {
+          id: 'rester', inf: 'rester', esInf: 'permanecer / quedarse', aux: 'être', pp: 'resté',
+          fr: frEr('rest'),
+          es: { present: ['permanezco', 'permaneces', 'permanece', 'permanecemos', 'permanecéis', 'permanecen'], passe_simple: ['permanecí', 'permaneciste', 'permaneció', 'permanecimos', 'permanecisteis', 'permanecieron'], passe_compose: esC(H_PRES, 'permanecido'), imparfait: ['permanecía', 'permanecías', 'permanecía', 'permanecíamos', 'permanecíais', 'permanecían'], plus_que_parfait: esC(H_IMP, 'permanecido'), futur_simple: ['permaneceré', 'permanecerás', 'permanecerá', 'permaneceremos', 'permaneceréis', 'permanecerán'], futur_anterieur: esC(H_FUT, 'permanecido'), conditionnel_present: ['permanecería', 'permanecerías', 'permanecería', 'permaneceríamos', 'permaneceríais', 'permanecerían'], conditionnel_passe: esC(H_COND, 'permanecido'), subjonctif_present: ['permanezca', 'permanezcas', 'permanezca', 'permanezcamos', 'permanezcáis', 'permanezcan'], imperatif: ['permanece', 'permanezcamos', 'permaneced'] },
+          note: 'Usa «être» en tiempos compuestos (je suis resté) y NO lleva pronombre reflexivo en francés.'
+        },
+        {
+          id: 's_asseoir', inf: "s'asseoir", esInf: 'sentarse', reflexive: true, aux: 'être', pp: 'assis',
+          fr: { present: ['assieds', 'assieds', 'assied', 'asseyons', 'asseyez', 'asseyent'], imparfait: frImp('assey'), futur_simple: frFut('assiér'), conditionnel_present: frCond('assiér'), subjonctif_present: ['asseye', 'asseyes', 'asseye', 'asseyions', 'asseyiez', 'asseyent'], imperatif: ['assieds-toi', 'asseyons-nous', 'asseyez-vous'] },
+          altFr: { present: ['assois', 'assois', 'assoit', 'assoyons', 'assoyez', 'assoient'], imparfait: frImp('assoy'), futur_simple: frFut('assoir'), conditionnel_present: frCond('assoir'), subjonctif_present: ['assoie', 'assoies', 'assoie', 'assoyions', 'assoyiez', 'assoient'], imperatif: ['assois-toi', 'assoyons-nous', 'assoyez-vous'] },
+          es: { present: ['me siento', 'te sientas', 'se sienta', 'nos sentamos', 'os sentáis', 'se sientan'], passe_simple: ['me senté', 'te sentaste', 'se sentó', 'nos sentamos', 'os sentasteis', 'se sentaron'], passe_compose: esRC(H_PRES, 'sentado'), imparfait: ['me sentaba', 'te sentabas', 'se sentaba', 'nos sentábamos', 'os sentabais', 'se sentaban'], plus_que_parfait: esRC(H_IMP, 'sentado'), futur_simple: ['me sentaré', 'te sentarás', 'se sentará', 'nos sentaremos', 'os sentaréis', 'se sentarán'], futur_anterieur: esRC(H_FUT, 'sentado'), conditionnel_present: ['me sentaría', 'te sentarías', 'se sentaría', 'nos sentaríamos', 'os sentaríais', 'se sentarían'], conditionnel_passe: esRC(H_COND, 'sentado'), subjonctif_present: ['me siente', 'te sientes', 'se siente', 'nos sentemos', 'os sentéis', 'se sienten'], imperatif: ['siéntate', 'sentémonos', 'sentaos'] },
+          note: 'Admite dos conjugaciones: «je m’assieds / j’assiérai» y «je m’assois / j’assoirai». Participio: «assis» (con «être»).'
+        },
+        {
+          id: 'craindre', inf: 'craindre', esInf: 'temer', aux: 'avoir', pp: 'craint',
+          fr: { present: ['crains', 'crains', 'craint', 'craignons', 'craignez', 'craignent'], imparfait: frImp('craign'), futur_simple: frFut('craindr'), conditionnel_present: frCond('craindr'), subjonctif_present: ['craigne', 'craignes', 'craigne', 'craignions', 'craigniez', 'craignent'], imperatif: ['crains', 'craignons', 'craignez'] },
+          es: esEr('tem'),
+          note: 'Verbo en -aindre (como se plaindre): cambia «nd»→«gn» en plural/imperfecto/subjuntivo y participio «craint».'
         }
       ];
 
@@ -954,7 +1070,9 @@
 
       const PRESETS = [
         { label: 'Esenciales', ids: ['y_avoir', 'falloir', 'etre', 'avoir', 'aller', 'faire', 'parler', 'manger', 'aimer', 'finir', 'choisir'] },
-        { label: 'Irregulares clave', ids: ['etre', 'avoir', 'aller', 'faire', 'pouvoir', 'vouloir', 'devoir', 'savoir', 'voir', 'venir', 'prendre', 'mettre', 'dire'] },
+        { label: 'Irregulares clave', ids: ['etre', 'avoir', 'aller', 'faire', 'pouvoir', 'vouloir', 'devoir', 'savoir', 'voir', 'venir', 'prendre', 'mettre', 'dire', 's_asseoir', 'craindre', 'se_plaindre', 'atteindre'] },
+        { label: 'Pronominales (se...)', ids: ['se_lever', 'se_laver', 's_habiller', 'se_coiffer', 'se_reveiller', 's_asseoir', 'se_plaindre'] },
+        { label: 'Movimiento (être)', ids: ['aller', 'venir', 'partir', 'sortir', 'monter', 'descendre', 'arriver', 'entrer', 'rentrer', 'rester'] },
         { label: 'Impersonales (il y a / il faut / neiger)', ids: ['y_avoir', 'falloir', 'neiger'] },
         { label: 'Todos', ids: VERBS.map(v => v.id) }
       ];
@@ -990,7 +1108,8 @@
       };
 
       const VOWEL_RE = /^[aeiouyàâäéèêëîïôöùûüœæh]/i;
-      const REFL_PRON = { je: 'me', tu: 'te', il: 'se', elle: 'se', on: 'se', nous: 'nous', vous: 'vous', ils: 'se', elles: 'se' };
+      const REFL_PRON = { je: 'me', tu: 'te', il: 'se', elle: 'se', on: 'se', nous: 'nous', vous: 'vous', ils: 'se', elles: 'se', 'les gens': 'se' };
+      const mascPl = (pp) => (pp.endsWith('s') ? pp : `${pp}s`);
       const combinePron = (p, v, reflexive = false) => {
         if (reflexive) {
           const rp = REFL_PRON[p] || 'se';
@@ -1066,7 +1185,7 @@
         }
 
         const pIdx = Math.floor(Math.random() * 6);
-        let frPron = 'je', esPron = 'yo', fem = false, useOn = false, conjIdx = pIdx;
+        let frPron = 'je', esPron = 'yo', fem = false, useOn = false, useLesGens = false, conjIdx = pIdx, esIdx = pIdx;
         if (pIdx === 1) { frPron = 'tu'; esPron = 'tú'; }
         else if (pIdx === 2) { if (Math.random() < 0.5) { frPron = 'il'; esPron = 'él'; } else { frPron = 'elle'; esPron = 'ella'; fem = true; } }
         else if (pIdx === 3) {
@@ -1076,7 +1195,17 @@
           esPron = useOn ? 'nosotros/as · usa on' : 'nosotros/as · usa nous';
         }
         else if (pIdx === 4) { frPron = 'vous'; esPron = 'vosotros'; }
-        else if (pIdx === 5) { if (Math.random() < 0.5) { frPron = 'ils'; esPron = 'ellos'; } else { frPron = 'elles'; esPron = 'ellas'; fem = true; } }
+        else if (pIdx === 5) {
+          const r = Math.random();
+          if (r < 0.35) { frPron = 'ils'; esPron = 'ellos'; }
+          else if (r < 0.7) { frPron = 'elles'; esPron = 'ellas'; fem = true; }
+          else {
+            useLesGens = true;
+            frPron = 'les gens';
+            esPron = 'la gente';
+            esIdx = 2;
+          }
+        }
 
         const isCompound = ['passe_compose', 'plus_que_parfait', 'futur_anterieur', 'conditionnel_passe'].includes(frKey);
         const isRefl = Boolean(verb.reflexive);
@@ -1089,15 +1218,15 @@
           const pp = verb.pp;
           if (verb.aux === 'être') {
             if (pIdx === 2) { canonical = fem ? `${pref} ${pp}e` : `${pref} ${pp}`; accepted = [canonical]; }
-            else if (pIdx === 5) { canonical = fem ? `${pref} ${pp}es` : `${pref} ${pp}s`; accepted = [canonical]; }
+            else if (pIdx === 5) { canonical = fem ? `${pref} ${pp}es` : `${pref} ${mascPl(pp)}`; accepted = [canonical]; }
             else if (pIdx === 0 || pIdx === 1) { canonical = `${pref} ${pp}`; accepted = [`${pref} ${pp}`, `${pref} ${pp}e`]; }
             else if (pIdx === 3) {
-              canonical = `${pref} ${pp}s`;
+              canonical = `${pref} ${mascPl(pp)}`;
               accepted = useOn
-                ? [`${pref} ${pp}s`, `${pref} ${pp}es`, `${pref} ${pp}`, `${pref} ${pp}e`]
-                : [`${pref} ${pp}s`, `${pref} ${pp}es`];
+                ? [`${pref} ${mascPl(pp)}`, `${pref} ${pp}es`, `${pref} ${pp}`, `${pref} ${pp}e`]
+                : [`${pref} ${mascPl(pp)}`, `${pref} ${pp}es`];
             }
-            else { canonical = `${pref} ${pp}s`; accepted = [`${pref} ${pp}s`, `${pref} ${pp}es`, `${pref} ${pp}`, `${pref} ${pp}e`]; }
+            else { canonical = `${pref} ${mascPl(pp)}`; accepted = [`${pref} ${mascPl(pp)}`, `${pref} ${pp}es`, `${pref} ${pp}`, `${pref} ${pp}e`]; }
           } else {
             canonical = `${pref} ${pp}`;
             accepted = [canonical];
@@ -1118,12 +1247,16 @@
         const ambig1st = pIdx === 0 && ['imparfait', 'plus_que_parfait', 'conditionnel_present', 'conditionnel_passe', 'subjonctif_present'].includes(tenseId);
         const esHint = (pIdx === 2 || pIdx === 3 || pIdx === 5 || ambig1st) ? esPron : null;
         const baseTip = (tenseId === 'passe_simple' || tenseId === 'passe_compose') ? tMeta.note : (verb.note || tMeta.note);
-        const tip = useOn ? `«on» equivale a nosotros/as, pero se conjuga en 3.ª persona del singular. ${baseTip}` : baseTip;
+        const tip = useOn
+          ? `«on» equivale a nosotros/as, pero se conjuga en 3.ª persona del singular. ${baseTip}`
+          : useLesGens
+            ? `En español «la gente» va en singular, pero en francés «les gens» siempre concuerda en 3.ª persona del plural. ${baseTip}`
+            : baseTip;
 
         return {
           id: `${verb.id}-${tenseId}-${pIdx}-${Date.now()}`,
           verbId: verb.id, inf: verb.inf, esInf: verb.esInf, tenseId, frKey,
-          esPrompt: verb.es[tenseId][pIdx], esHint, canonical, accepted,
+          esPrompt: verb.es[tenseId][esIdx], esHint, canonical, accepted,
           tip,
           impersonal: false
         };

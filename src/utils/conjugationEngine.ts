@@ -30,7 +30,12 @@ const REFL_PRON: Record<string, string> = {
   vous: 'vous',
   ils: 'se',
   elles: 'se',
+  'les gens': 'se',
 };
+
+function mascPluralParticiple(pp: string): string {
+  return pp.endsWith('s') ? pp : `${pp}s`;
+}
 
 export function combinePronounAndVerb(
   pronoun: string,
@@ -283,13 +288,14 @@ export function generateQuestion(
   // Standard 6-person verb
   const personIndex = Math.floor(Math.random() * 6) as PersonIndex;
   const esArray = verb.es[tenseId] as string[];
-  const esForm = esArray[personIndex];
 
   let frenchPronoun = 'je';
   let spanishPronoun = 'yo';
   let isFeminine3rd = false;
   let useOn = false;
+  let useLesGens = false;
   let conjugationIndex: PersonIndex = personIndex;
+  let spanishFormIndex: PersonIndex = personIndex;
 
   switch (personIndex) {
     case 0:
@@ -320,17 +326,26 @@ export function generateQuestion(
       frenchPronoun = 'vous';
       spanishPronoun = 'vosotros';
       break;
-    case 5:
-      if (Math.random() < 0.5) {
+    case 5: {
+      const r = Math.random();
+      if (r < 0.35) {
         frenchPronoun = 'ils';
         spanishPronoun = 'ellos';
-      } else {
+      } else if (r < 0.7) {
         frenchPronoun = 'elles';
         spanishPronoun = 'ellas';
         isFeminine3rd = true;
+      } else {
+        useLesGens = true;
+        frenchPronoun = 'les gens';
+        spanishPronoun = 'la gente';
+        spanishFormIndex = 2; // en español «la gente» va en 3.ª persona del singular
       }
       break;
+    }
   }
+
+  const esForm = esArray[spanishFormIndex];
 
   const isCompound =
     frenchKey === 'passe_compose' ||
@@ -345,6 +360,7 @@ export function generateQuestion(
   if (isCompound) {
     const auxForm = getAuxiliaryArray(verb.auxiliary, frenchKey)[conjugationIndex];
     const baseParticiple = verb.participePasse;
+    const mascPluralPp = mascPluralParticiple(baseParticiple);
     const prefix = combinePronounAndVerb(frenchPronoun, auxForm, isReflexive);
 
     if (verb.auxiliary === 'être') {
@@ -356,28 +372,28 @@ export function generateQuestion(
       } else if (personIndex === 5) {
         canonicalFrench = isFeminine3rd
           ? `${prefix} ${baseParticiple}es`
-          : `${prefix} ${baseParticiple}s`;
+          : `${prefix} ${mascPluralPp}`;
         acceptedFrenchForms.push(canonicalFrench);
       } else if (personIndex === 0 || personIndex === 1) {
         canonicalFrench = `${prefix} ${baseParticiple}`;
         acceptedFrenchForms.push(`${prefix} ${baseParticiple}`, `${prefix} ${baseParticiple}e`);
       } else if (personIndex === 3) {
-        canonicalFrench = `${prefix} ${baseParticiple}s`;
+        canonicalFrench = `${prefix} ${mascPluralPp}`;
         if (useOn) {
           acceptedFrenchForms.push(
-            `${prefix} ${baseParticiple}s`,
+            `${prefix} ${mascPluralPp}`,
             `${prefix} ${baseParticiple}es`,
             `${prefix} ${baseParticiple}`,
             `${prefix} ${baseParticiple}e`
           );
         } else {
-          acceptedFrenchForms.push(`${prefix} ${baseParticiple}s`, `${prefix} ${baseParticiple}es`);
+          acceptedFrenchForms.push(`${prefix} ${mascPluralPp}`, `${prefix} ${baseParticiple}es`);
         }
       } else {
         // vous (plural or polite singular)
-        canonicalFrench = `${prefix} ${baseParticiple}s`;
+        canonicalFrench = `${prefix} ${mascPluralPp}`;
         acceptedFrenchForms.push(
-          `${prefix} ${baseParticiple}s`,
+          `${prefix} ${mascPluralPp}`,
           `${prefix} ${baseParticiple}es`,
           `${prefix} ${baseParticiple}`,
           `${prefix} ${baseParticiple}e`
@@ -426,7 +442,9 @@ export function generateQuestion(
       : verb.disambiguationNote || tenseMeta.note;
   const grammarTip = useOn
     ? `«on» equivale a nosotros/as, pero se conjuga en 3.ª persona del singular. ${baseTip}`
-    : baseTip;
+    : useLesGens
+      ? `En español «la gente» va en singular, pero en francés «les gens» siempre concuerda en 3.ª persona del plural. ${baseTip}`
+      : baseTip;
 
   return {
     id: `${verb.id}-${tenseId}-${personIndex}-${Date.now()}`,
