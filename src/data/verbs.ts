@@ -1621,6 +1621,14 @@ export const VERBS: VerbDefinition[] = [
   },
 ];
 
+const PINNED_TOP_VERBS: Record<string, number> = { y_avoir: 0, falloir: 1 };
+VERBS.sort((a, b) => {
+  const pa = PINNED_TOP_VERBS[a.id] ?? 2;
+  const pb = PINNED_TOP_VERBS[b.id] ?? 2;
+  if (pa !== pb) return pa - pb;
+  return a.infinitive.localeCompare(b.infinitive, 'fr', { sensitivity: 'base' });
+});
+
 export const VERB_MAP: Record<string, VerbDefinition> = VERBS.reduce(
   (acc, v) => {
     acc[v.id] = v;

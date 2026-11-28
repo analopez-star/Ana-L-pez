@@ -214,7 +214,7 @@ export function generateQuestion(
 
   // Fallback to default pair if config is somehow empty
   if (validPairs.length === 0) {
-    validPairs.push({ verb: VERBS[4], tenseId: 'present' }); // aller
+    validPairs.push({ verb: VERB_MAP.aller ?? VERBS[0], tenseId: 'present' });
   }
 
   // Pick pair avoiding immediate repeat when possible

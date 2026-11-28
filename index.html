@@ -1066,6 +1066,14 @@
         }
       ];
 
+      const PINNED_TOP_VERBS = { y_avoir: 0, falloir: 1 };
+      VERBS.sort((a, b) => {
+        const pa = PINNED_TOP_VERBS[a.id] ?? 2;
+        const pb = PINNED_TOP_VERBS[b.id] ?? 2;
+        if (pa !== pb) return pa - pb;
+        return a.inf.localeCompare(b.inf, 'fr', { sensitivity: 'base' });
+      });
+
       const VERB_MAP = Object.fromEntries(VERBS.map(v => [v.id, v]));
 
       const PRESETS = [
@@ -1916,21 +1924,21 @@
         const activeTenseNames = activeTenses().map(id => TENSE_MAP[id]?.es).filter(Boolean);
 
         root.innerHTML = `
-          <section class="card" style="margin-bottom:22px;padding:16px 20px;">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <section class="card" style="margin-bottom:22px;padding:0;overflow:hidden;border:2px solid var(--accent);">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--accent);color:#FFFFFF;">
               <div style="min-width:0;">
-                <p style="font-weight:700;font-size:0.95rem;">Elegir verbos y tiempos</p>
-                <p class="xs muted" style="margin-top:2px;">
-                  <strong style="color:var(--text);">${activeTenses().length}</strong> ${activeTenses().length === 1 ? 'tiempo' : 'tiempos'} (${esc(activeTenseNames.slice(0, 3).join(', '))}${activeTenseNames.length > 3 ? ` y ${activeTenseNames.length - 3} más` : ''}) · <strong style="color:var(--text);">${activeVerbs().length}</strong> ${activeVerbs().length === 1 ? 'verbo' : 'verbos'}
+                <p style="font-weight:700;font-size:0.98rem;color:#FFFFFF;">Elegir verbos y tiempos</p>
+                <p class="xs" style="margin-top:2px;color:#DBEAFE;">
+                  <strong style="color:#FFFFFF;">${activeTenses().length}</strong> ${activeTenses().length === 1 ? 'tiempo' : 'tiempos'} (${esc(activeTenseNames.slice(0, 3).join(', '))}${activeTenseNames.length > 3 ? ` y ${activeTenseNames.length - 3} más` : ''}) · <strong style="color:#FFFFFF;">${activeVerbs().length}</strong> ${activeVerbs().length === 1 ? 'verbo' : 'verbos'}
                 </p>
               </div>
-              <button type="button" class="btn ${showTopSelector ? 'btn-dark' : 'btn-outline'} btn-sm" id="toggleTopSelectorBtn">
+              <button type="button" class="btn btn-sm" id="toggleTopSelectorBtn" style="background:#FFFFFF;color:var(--accent);border-color:#FFFFFF;font-weight:700;">
                 ${showTopSelector ? 'Ocultar selector ▲' : 'Elegir verbos y tiempos ▼'}
               </button>
             </div>
 
             ${showTopSelector ? `
-              <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+              <div style="padding:18px 20px;background:var(--surface);">
                 <div style="margin-bottom:18px;">
                   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
                     <span style="font-weight:700;font-size:0.9rem;">1. Tiempos verbales (${state.config.tenses.length} de ${TENSES.length})</span>

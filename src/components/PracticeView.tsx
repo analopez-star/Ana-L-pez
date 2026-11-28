@@ -739,7 +739,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <button
             type="button"
             onClick={onOpenConfig}
-            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 transition-colors cursor-pointer"
           >
             <SlidersHorizontal className="h-4 w-4" />
             Elegir verbos y tiempos
