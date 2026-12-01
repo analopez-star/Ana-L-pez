@@ -1148,20 +1148,78 @@
         return { present: 'il faut', passe_compose: 'il a fallu', imparfait: 'il fallait', plus_que_parfait: 'il avait fallu', futur_simple: 'il faudra', futur_anterieur: 'il aura fallu', conditionnel_present: 'il faudrait', conditionnel_passe: 'il aurait fallu', subjonctif_present: 'il faille' }[frKey] || 'il faut';
       }
 
-      function generateQuestion(vIds, tIds, prevKey) {
+      function generateQuestion(vIds, tIds, prevKeyOrOpts) {
+        const opts = (typeof prevKeyOrOpts === 'string')
+          ? { prevKey: prevKeyOrOpts }
+          : (prevKeyOrOpts || {});
+        const prevKey = opts.prevKey || null;
+        const prevVerbId = opts.prevVerbId || (prevKey ? prevKey.split(':')[0] : null);
+        const verbPersonCounts = opts.verbPersonCounts || new Map();
+        const verbTensePersons = opts.verbTensePersons || new Set();
+        const exactForms = opts.exactForms || new Set();
+        const hasLesGens = Boolean(opts.hasLesGens);
+        const forceLesGens = Boolean(opts.forceLesGens);
+
         const pairs = [];
         for (const vId of vIds) {
           const v = VERB_MAP[vId];
           if (!v) continue;
           for (const tId of tIds) if (isValidPair(v, tId)) pairs.push({ verb: v, tenseId: tId });
         }
-        if (!pairs.length) pairs.push({ verb: VERB_MAP.aller, tenseId: 'present' });
-        let candidates = pairs;
-        if (pairs.length > 1 && prevKey) {
-          const filtered = pairs.filter(p => `${p.verb.id}:${p.tenseId}` !== prevKey);
-          if (filtered.length) candidates = filtered;
+        if (!pairs.length) pairs.push({ verb: VERB_MAP.aller || VERBS[0], tenseId: 'present' });
+
+        const allSlots = [];
+        for (const { verb, tenseId } of pairs) {
+          if (verb.impersonal) {
+            allSlots.push({ verb, tenseId, pIdx: 2 });
+          } else if (tenseId === 'imperatif') {
+            allSlots.push({ verb, tenseId, pIdx: 1, impIdx: 0 });
+            allSlots.push({ verb, tenseId, pIdx: 3, impIdx: 1 });
+            allSlots.push({ verb, tenseId, pIdx: 4, impIdx: 2 });
+          } else {
+            for (let pIdx = 0; pIdx < 6; pIdx++) {
+              allSlots.push({ verb, tenseId, pIdx });
+            }
+          }
         }
-        const { verb, tenseId } = candidates[Math.floor(Math.random() * candidates.length)];
+
+        let pool = allSlots;
+        if (forceLesGens) {
+          const lesGensSlots = allSlots.filter(s => !s.verb.impersonal && s.tenseId !== 'imperatif' && s.pIdx === 5);
+          if (lesGensSlots.length) pool = lesGensSlots;
+        }
+
+        let minCount = Infinity;
+        for (const s of pool) {
+          const c = verbPersonCounts.get(`${s.verb.id}:${s.pIdx}`) || 0;
+          if (c < minCount) minCount = c;
+        }
+        let tierSlots = pool.filter(s => (verbPersonCounts.get(`${s.verb.id}:${s.pIdx}`) || 0) === minCount);
+
+        if (minCount > 0) {
+          const freshTenseSlots = tierSlots.filter(s => !verbTensePersons.has(`${s.verb.id}:${s.tenseId}:${s.pIdx}`));
+          if (freshTenseSlots.length) tierSlots = freshTenseSlots;
+        }
+
+        if (prevVerbId) {
+          const diffVerb = tierSlots.filter(s => s.verb.id !== prevVerbId);
+          if (diffVerb.length) tierSlots = diffVerb;
+        }
+        if (prevKey) {
+          const diffPair = tierSlots.filter(s => `${s.verb.id}:${s.tenseId}` !== prevKey);
+          if (diffPair.length) tierSlots = diffPair;
+        }
+
+        const groupedByPair = new Map();
+        for (const s of tierSlots) {
+          const pk = `${s.verb.id}:${s.tenseId}`;
+          if (!groupedByPair.has(pk)) groupedByPair.set(pk, []);
+          groupedByPair.get(pk).push(s);
+        }
+        const pairBuckets = Array.from(groupedByPair.values());
+        const chosenBucket = pairBuckets[Math.floor(Math.random() * pairBuckets.length)];
+        const slot = chosenBucket[Math.floor(Math.random() * chosenBucket.length)];
+        const { verb, tenseId, pIdx } = slot;
         const tMeta = TENSE_MAP[tenseId];
         const frKey = tMeta.frKey;
 
@@ -1171,14 +1229,16 @@
           return {
             id: `${verb.id}-${tenseId}-${Date.now()}`,
             verbId: verb.id, inf: verb.inf, esInf: verb.esInf, tenseId, frKey,
+            personIndex: 2, frPron: 'il', isLesGens: false,
             esPrompt: verb.es[tenseId], esHint: null, canonical, accepted,
             tip: verb.note || tMeta.note, impersonal: true
           };
         }
 
         if (tenseId === 'imperatif') {
-          const idx = Math.floor(Math.random() * 3);
+          const idx = slot.impIdx;
           const hints = ['tú', 'nosotros/as', 'vosotros/as'];
+          const impProns = ['tu', 'nous', 'vous'];
           const canonical = verb.fr.imperatif[idx];
           const accepted = [canonical];
           const altForm = verb.altFr && verb.altFr.imperatif ? verb.altFr.imperatif[idx] : null;
@@ -1186,32 +1246,59 @@
           return {
             id: `${verb.id}-${tenseId}-${idx}-${Date.now()}`,
             verbId: verb.id, inf: verb.inf, esInf: verb.esInf, tenseId, frKey,
+            personIndex: pIdx, frPron: impProns[idx], isLesGens: false,
             esPrompt: verb.es.imperatif[idx], esHint: hints[idx],
             canonical, accepted,
             tip: tMeta.note, impersonal: false
           };
         }
 
-        const pIdx = Math.floor(Math.random() * 6);
         let frPron = 'je', esPron = 'yo', fem = false, useOn = false, useLesGens = false, conjIdx = pIdx, esIdx = pIdx;
         if (pIdx === 1) { frPron = 'tu'; esPron = 'tú'; }
-        else if (pIdx === 2) { if (Math.random() < 0.5) { frPron = 'il'; esPron = 'él'; } else { frPron = 'elle'; esPron = 'ella'; fem = true; } }
+        else if (pIdx === 2) {
+          const unusedP2 = ['il', 'elle'].filter(p => !exactForms.has(`${verb.id}:${tenseId}:2:${p}`));
+          const chosenP2 = unusedP2.length === 1 ? unusedP2[0] : (Math.random() < 0.5 ? 'il' : 'elle');
+          if (chosenP2 === 'il') { frPron = 'il'; esPron = 'él'; }
+          else { frPron = 'elle'; esPron = 'ella'; fem = true; }
+        }
         else if (pIdx === 3) {
-          useOn = Math.random() < 0.5;
+          const unusedP3 = ['nous', 'on'].filter(p => !exactForms.has(`${verb.id}:${tenseId}:3:${p}`));
+          const chosenP3 = unusedP3.length === 1 ? unusedP3[0] : (Math.random() < 0.5 ? 'on' : 'nous');
+          useOn = chosenP3 === 'on';
           frPron = useOn ? 'on' : 'nous';
           conjIdx = useOn ? 2 : 3;
           esPron = useOn ? 'nosotros/as · usa on' : 'nosotros/as · usa nous';
         }
         else if (pIdx === 4) { frPron = 'vous'; esPron = 'vosotros'; }
         else if (pIdx === 5) {
-          const r = Math.random();
-          if (r < 0.35) { frPron = 'ils'; esPron = 'ellos'; }
-          else if (r < 0.7) { frPron = 'elles'; esPron = 'ellas'; fem = true; }
-          else {
+          const otherUnusedP5Verbs = new Set();
+          for (const p of pairs) {
+            if (!p.verb.impersonal && p.tenseId !== 'imperatif' && p.verb.id !== verb.id && (verbPersonCounts.get(`${p.verb.id}:5`) || 0) === 0) {
+              otherUnusedP5Verbs.add(p.verb.id);
+            }
+          }
+          if (forceLesGens || (!hasLesGens && otherUnusedP5Verbs.size === 0)) {
             useLesGens = true;
             frPron = 'les gens';
             esPron = 'la gente';
             esIdx = 2;
+          } else {
+            const unusedP5 = ['ils', 'elles', 'les gens'].filter(p => !exactForms.has(`${verb.id}:${tenseId}:5:${p}`));
+            let chosenP5;
+            if (unusedP5.length > 0 && unusedP5.length < 3) {
+              chosenP5 = unusedP5[Math.floor(Math.random() * unusedP5.length)];
+            } else {
+              const r = Math.random();
+              chosenP5 = r < 0.35 ? 'ils' : (r < 0.7 ? 'elles' : 'les gens');
+            }
+            if (chosenP5 === 'ils') { frPron = 'ils'; esPron = 'ellos'; }
+            else if (chosenP5 === 'elles') { frPron = 'elles'; esPron = 'ellas'; fem = true; }
+            else {
+              useLesGens = true;
+              frPron = 'les gens';
+              esPron = 'la gente';
+              esIdx = 2;
+            }
           }
         }
 
@@ -1264,6 +1351,7 @@
         return {
           id: `${verb.id}-${tenseId}-${pIdx}-${Date.now()}`,
           verbId: verb.id, inf: verb.inf, esInf: verb.esInf, tenseId, frKey,
+          personIndex: pIdx, frPron, isLesGens: useLesGens,
           esPrompt: verb.es[tenseId][esIdx], esHint, canonical, accepted,
           tip,
           impersonal: false
@@ -1693,9 +1781,24 @@
       let sessionComplete = false;
       let qStartMs = Date.now();
       let timerHandle = null;
+      let sessionVerbPersonCounts = new Map();
+      let sessionVerbTensePersons = new Set();
+      let sessionExactForms = new Set();
+      let sessionHasLesGens = false;
+      let lesGensTargetIdx = 0;
 
       function activeVerbs() { return (overrideVerbs && overrideVerbs.length) ? overrideVerbs : state.config.verbs; }
       function activeTenses() { return state.config.tenses; }
+      function getSessionTargetLen() { return overrideVerbs ? Math.max(6, overrideVerbs.length * 2) : state.config.sessionLen; }
+
+      function recordQuestionUsage(q) {
+        if (!q) return;
+        const vpKey = `${q.verbId}:${q.personIndex}`;
+        sessionVerbPersonCounts.set(vpKey, (sessionVerbPersonCounts.get(vpKey) || 0) + 1);
+        sessionVerbTensePersons.add(`${q.verbId}:${q.tenseId}:${q.personIndex}`);
+        if (q.frPron) sessionExactForms.add(`${q.verbId}:${q.tenseId}:${q.personIndex}:${q.frPron}`);
+        if (q.isLesGens) sessionHasLesGens = true;
+      }
 
       function stopTimer() {
         if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
@@ -1728,7 +1831,21 @@
       function startNewSession(focusInput = true) {
         stopTimer();
         stopSpeaking();
-        question = generateQuestion(activeVerbs(), activeTenses());
+        const targetLen = getSessionTargetLen();
+        const win = targetLen > 0 ? targetLen : 8;
+        sessionVerbPersonCounts = new Map();
+        sessionVerbTensePersons = new Set();
+        sessionExactForms = new Set();
+        sessionHasLesGens = false;
+        lesGensTargetIdx = Math.floor(Math.random() * win);
+        question = generateQuestion(activeVerbs(), activeTenses(), {
+          verbPersonCounts: sessionVerbPersonCounts,
+          verbTensePersons: sessionVerbTensePersons,
+          exactForms: sessionExactForms,
+          hasLesGens: sessionHasLesGens,
+          forceLesGens: lesGensTargetIdx === 0
+        });
+        recordQuestionUsage(question);
         userInput = '';
         timeLeftMs = 20000;
         isPaused = false;
@@ -1794,14 +1911,24 @@
 
       function nextQuestion() {
         stopSpeaking();
-        const targetLen = overrideVerbs ? Math.max(6, overrideVerbs.length * 2) : state.config.sessionLen;
+        const targetLen = getSessionTargetLen();
         if (targetLen > 0 && sessionAttempts.length >= targetLen) {
           sessionComplete = true;
           stopTimer();
           render();
           return;
         }
-        question = generateQuestion(activeVerbs(), activeTenses(), `${question.verbId}:${question.tenseId}`);
+        const forceLesGens = !sessionHasLesGens && sessionAttempts.length >= lesGensTargetIdx;
+        question = generateQuestion(activeVerbs(), activeTenses(), {
+          prevKey: `${question.verbId}:${question.tenseId}`,
+          prevVerbId: question.verbId,
+          verbPersonCounts: sessionVerbPersonCounts,
+          verbTensePersons: sessionVerbTensePersons,
+          exactForms: sessionExactForms,
+          hasLesGens: sessionHasLesGens,
+          forceLesGens
+        });
+        recordQuestionUsage(question);
         userInput = '';
         timeLeftMs = 20000;
         isPaused = false;

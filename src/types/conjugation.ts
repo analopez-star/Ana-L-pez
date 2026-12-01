@@ -83,6 +83,8 @@ export interface PracticeQuestion {
   tenseId: TenseId;
   frenchTenseKey: FrenchTenseKey;
   personIndex: PersonIndex;
+  frenchPronoun?: string;
+  isLesGens?: boolean;
   spanishPrompt: string;
   spanishPronounHint?: string;
   canonicalFrench: string;

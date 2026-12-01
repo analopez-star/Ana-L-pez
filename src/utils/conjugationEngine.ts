@@ -196,11 +196,41 @@ function needsSpanishSubjectHint(tenseId: TenseId, personIndex: PersonIndex): bo
   return false;
 }
 
+export interface GenerateQuestionOptions {
+  previousQuestionKey?: string;
+  previousVerbId?: string;
+  verbPersonCounts?: Map<string, number>;
+  verbTensePersons?: Set<string>;
+  exactForms?: Set<string>;
+  hasLesGens?: boolean;
+  forceLesGens?: boolean;
+}
+
+interface QuestionSlot {
+  verb: VerbDefinition;
+  tenseId: TenseId;
+  personIndex: PersonIndex;
+  impIdx?: 0 | 1 | 2;
+}
+
 export function generateQuestion(
   selectedVerbIds: string[],
   selectedTenseIds: TenseId[],
-  previousQuestionKey?: string
+  previousQuestionOrOptions?: string | GenerateQuestionOptions
 ): PracticeQuestion {
+  const opts: GenerateQuestionOptions =
+    typeof previousQuestionOrOptions === 'string'
+      ? { previousQuestionKey: previousQuestionOrOptions }
+      : previousQuestionOrOptions || {};
+
+  const prevKey = opts.previousQuestionKey || null;
+  const prevVerbId = opts.previousVerbId || (prevKey ? prevKey.split(':')[0] : null);
+  const verbPersonCounts = opts.verbPersonCounts || new Map<string, number>();
+  const verbTensePersons = opts.verbTensePersons || new Set<string>();
+  const exactForms = opts.exactForms || new Set<string>();
+  const hasLesGens = Boolean(opts.hasLesGens);
+  const forceLesGens = Boolean(opts.forceLesGens);
+
   const validPairs: Array<{ verb: VerbDefinition; tenseId: TenseId }> = [];
   for (const vId of selectedVerbIds) {
     const verb = VERB_MAP[vId];
@@ -217,19 +247,75 @@ export function generateQuestion(
     validPairs.push({ verb: VERB_MAP.aller ?? VERBS[0], tenseId: 'present' });
   }
 
-  // Pick pair avoiding immediate repeat when possible
-  let candidates = validPairs;
-  if (validPairs.length > 1 && previousQuestionKey) {
-    const filtered = validPairs.filter((p) => `${p.verb.id}:${p.tenseId}` !== previousQuestionKey);
-    if (filtered.length > 0) candidates = filtered;
+  const allSlots: QuestionSlot[] = [];
+  for (const { verb, tenseId } of validPairs) {
+    if (verb.impersonal) {
+      allSlots.push({ verb, tenseId, personIndex: 2 });
+    } else if (tenseId === 'imperatif') {
+      allSlots.push({ verb, tenseId, personIndex: 1, impIdx: 0 });
+      allSlots.push({ verb, tenseId, personIndex: 3, impIdx: 1 });
+      allSlots.push({ verb, tenseId, personIndex: 4, impIdx: 2 });
+    } else {
+      for (let pIdx = 0; pIdx < 6; pIdx++) {
+        allSlots.push({ verb, tenseId, personIndex: pIdx as PersonIndex });
+      }
+    }
   }
 
-  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-  const { verb, tenseId } = chosen;
+  let pool = allSlots;
+  if (forceLesGens) {
+    const lesGensSlots = allSlots.filter(
+      (s) => !s.verb.impersonal && s.tenseId !== 'imperatif' && s.personIndex === 5
+    );
+    if (lesGensSlots.length > 0) {
+      pool = lesGensSlots;
+    }
+  }
+
+  let minCount = Infinity;
+  for (const s of pool) {
+    const c = verbPersonCounts.get(`${s.verb.id}:${s.personIndex}`) || 0;
+    if (c < minCount) minCount = c;
+  }
+
+  let tierSlots = pool.filter(
+    (s) => (verbPersonCounts.get(`${s.verb.id}:${s.personIndex}`) || 0) === minCount
+  );
+
+  if (minCount > 0) {
+    const freshTenseSlots = tierSlots.filter(
+      (s) => !verbTensePersons.has(`${s.verb.id}:${s.tenseId}:${s.personIndex}`)
+    );
+    if (freshTenseSlots.length > 0) tierSlots = freshTenseSlots;
+  }
+
+  if (prevVerbId) {
+    const diffVerb = tierSlots.filter((s) => s.verb.id !== prevVerbId);
+    if (diffVerb.length > 0) tierSlots = diffVerb;
+  }
+  if (prevKey) {
+    const diffPair = tierSlots.filter((s) => `${s.verb.id}:${s.tenseId}` !== prevKey);
+    if (diffPair.length > 0) tierSlots = diffPair;
+  }
+
+  const groupedByPair = new Map<string, QuestionSlot[]>();
+  for (const s of tierSlots) {
+    const pk = `${s.verb.id}:${s.tenseId}`;
+    const existing = groupedByPair.get(pk);
+    if (existing) {
+      existing.push(s);
+    } else {
+      groupedByPair.set(pk, [s]);
+    }
+  }
+  const pairBuckets = Array.from(groupedByPair.values());
+  const chosenBucket = pairBuckets[Math.floor(Math.random() * pairBuckets.length)];
+  const chosenSlot = chosenBucket[Math.floor(Math.random() * chosenBucket.length)];
+  const { verb, tenseId, personIndex } = chosenSlot;
   const tenseMeta = TENSE_MAP[tenseId];
   const frenchKey = tenseMeta.frenchKey;
 
-  // Impersonal verbs (y avoir, falloir)
+  // Impersonal verbs (y avoir, falloir, neiger)
   if (verb.impersonal) {
     const esForm = verb.es[tenseId] as string;
     const canonicalFrench = buildImpersonalFrench(verb, frenchKey);
@@ -246,6 +332,8 @@ export function generateQuestion(
       tenseId,
       frenchTenseKey: frenchKey,
       personIndex: 2,
+      frenchPronoun: 'il',
+      isLesGens: false,
       spanishPrompt: esForm,
       spanishPronounHint: undefined,
       canonicalFrench,
@@ -257,8 +345,8 @@ export function generateQuestion(
 
   // Imperative mood
   if (tenseId === 'imperatif' && verb.fr.imperatif && verb.es.imperatif) {
-    const impIdx = Math.floor(Math.random() * 3) as 0 | 1 | 2;
-    const personIndex: PersonIndex = impIdx === 0 ? 1 : impIdx === 1 ? 3 : 4;
+    const impIdx = chosenSlot.impIdx ?? 0;
+    const impProns = ['tu', 'nous', 'vous'];
     const esImpForm = verb.es.imperatif[impIdx];
     const frImpForm = verb.fr.imperatif[impIdx];
     const esHint = impIdx === 0 ? 'tú' : impIdx === 1 ? 'nosotros/as' : 'vosotros/as';
@@ -276,6 +364,8 @@ export function generateQuestion(
       tenseId,
       frenchTenseKey: 'imperatif',
       personIndex,
+      frenchPronoun: impProns[impIdx],
+      isLesGens: false,
       spanishPrompt: esImpForm,
       spanishPronounHint: esHint,
       canonicalFrench: frImpForm,
@@ -286,7 +376,6 @@ export function generateQuestion(
   }
 
   // Standard 6-person verb
-  const personIndex = Math.floor(Math.random() * 6) as PersonIndex;
   const esArray = verb.es[tenseId] as string[];
 
   let frenchPronoun = 'je';
@@ -306,8 +395,13 @@ export function generateQuestion(
       frenchPronoun = 'tu';
       spanishPronoun = 'tú';
       break;
-    case 2:
-      if (Math.random() < 0.5) {
+    case 2: {
+      const unusedP2 = ['il', 'elle'].filter(
+        (p) => !exactForms.has(`${verb.id}:${tenseId}:2:${p}`)
+      );
+      const chosenP2 =
+        unusedP2.length === 1 ? unusedP2[0] : Math.random() < 0.5 ? 'il' : 'elle';
+      if (chosenP2 === 'il') {
         frenchPronoun = 'il';
         spanishPronoun = 'él';
       } else {
@@ -316,30 +410,65 @@ export function generateQuestion(
         isFeminine3rd = true;
       }
       break;
-    case 3:
-      useOn = Math.random() < 0.5;
+    }
+    case 3: {
+      const unusedP3 = ['nous', 'on'].filter(
+        (p) => !exactForms.has(`${verb.id}:${tenseId}:3:${p}`)
+      );
+      const chosenP3 =
+        unusedP3.length === 1 ? unusedP3[0] : Math.random() < 0.5 ? 'on' : 'nous';
+      useOn = chosenP3 === 'on';
       frenchPronoun = useOn ? 'on' : 'nous';
       conjugationIndex = useOn ? 2 : 3;
       spanishPronoun = useOn ? 'nosotros/as · usa on' : 'nosotros/as · usa nous';
       break;
+    }
     case 4:
       frenchPronoun = 'vous';
       spanishPronoun = 'vosotros';
       break;
     case 5: {
-      const r = Math.random();
-      if (r < 0.35) {
-        frenchPronoun = 'ils';
-        spanishPronoun = 'ellos';
-      } else if (r < 0.7) {
-        frenchPronoun = 'elles';
-        spanishPronoun = 'ellas';
-        isFeminine3rd = true;
-      } else {
+      const otherUnusedP5Verbs = new Set<string>();
+      for (const p of validPairs) {
+        if (
+          !p.verb.impersonal &&
+          p.tenseId !== 'imperatif' &&
+          p.verb.id !== verb.id &&
+          (verbPersonCounts.get(`${p.verb.id}:5`) || 0) === 0
+        ) {
+          otherUnusedP5Verbs.add(p.verb.id);
+        }
+      }
+
+      if (forceLesGens || (!hasLesGens && otherUnusedP5Verbs.size === 0)) {
         useLesGens = true;
         frenchPronoun = 'les gens';
         spanishPronoun = 'la gente';
         spanishFormIndex = 2; // en español «la gente» va en 3.ª persona del singular
+      } else {
+        const unusedP5 = ['ils', 'elles', 'les gens'].filter(
+          (p) => !exactForms.has(`${verb.id}:${tenseId}:5:${p}`)
+        );
+        let chosenP5: string;
+        if (unusedP5.length > 0 && unusedP5.length < 3) {
+          chosenP5 = unusedP5[Math.floor(Math.random() * unusedP5.length)];
+        } else {
+          const r = Math.random();
+          chosenP5 = r < 0.35 ? 'ils' : r < 0.7 ? 'elles' : 'les gens';
+        }
+        if (chosenP5 === 'ils') {
+          frenchPronoun = 'ils';
+          spanishPronoun = 'ellos';
+        } else if (chosenP5 === 'elles') {
+          frenchPronoun = 'elles';
+          spanishPronoun = 'ellas';
+          isFeminine3rd = true;
+        } else {
+          useLesGens = true;
+          frenchPronoun = 'les gens';
+          spanishPronoun = 'la gente';
+          spanishFormIndex = 2;
+        }
       }
       break;
     }
@@ -454,6 +583,8 @@ export function generateQuestion(
     tenseId,
     frenchTenseKey: frenchKey,
     personIndex,
+    frenchPronoun,
+    isLesGens: useLesGens,
     spanishPrompt: esForm,
     spanishPronounHint,
     canonicalFrench,

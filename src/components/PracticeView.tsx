@@ -80,12 +80,44 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const userInputRef = useRef<string>('');
   userInputRef.current = userInput;
 
+  const verbPersonCountsRef = useRef<Map<string, number>>(new Map());
+  const verbTensePersonsRef = useRef<Set<string>>(new Set());
+  const exactFormsRef = useRef<Set<string>>(new Set());
+  const hasLesGensRef = useRef<boolean>(false);
+  const lesGensTargetIdxRef = useRef<number>(0);
+
   const targetLength = overrideVerbs ? Math.max(6, overrideVerbs.length * 2) : config.sessionLength;
+
+  const recordQuestionUsage = useCallback((q: PracticeQuestion) => {
+    const vpKey = `${q.verbId}:${q.personIndex}`;
+    verbPersonCountsRef.current.set(vpKey, (verbPersonCountsRef.current.get(vpKey) || 0) + 1);
+    verbTensePersonsRef.current.add(`${q.verbId}:${q.tenseId}:${q.personIndex}`);
+    if (q.frenchPronoun) {
+      exactFormsRef.current.add(`${q.verbId}:${q.tenseId}:${q.personIndex}:${q.frenchPronoun}`);
+    }
+    if (q.isLesGens) {
+      hasLesGensRef.current = true;
+    }
+  }, []);
 
   const startFreshSession = useCallback(
     (vIds = activeVerbIds, tIds = activeTenseIds) => {
       stopSpeaking();
-      const firstQ = generateQuestion(vIds, tIds);
+      const win = targetLength > 0 ? targetLength : 8;
+      verbPersonCountsRef.current = new Map();
+      verbTensePersonsRef.current = new Set();
+      exactFormsRef.current = new Set();
+      hasLesGensRef.current = false;
+      lesGensTargetIdxRef.current = Math.floor(Math.random() * win);
+
+      const firstQ = generateQuestion(vIds, tIds, {
+        verbPersonCounts: verbPersonCountsRef.current,
+        verbTensePersons: verbTensePersonsRef.current,
+        exactForms: exactFormsRef.current,
+        hasLesGens: hasLesGensRef.current,
+        forceLesGens: lesGensTargetIdxRef.current === 0,
+      });
+      recordQuestionUsage(firstQ);
       setQuestion(firstQ);
       setUserInput('');
       setTimeLeftMs(TIMER_SECONDS * 1000);
@@ -100,7 +132,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       hasEvaluatedRef.current = false;
       setTimeout(() => inputRef.current?.focus(), 40);
     },
-    [activeVerbIds, activeTenseIds]
+    [activeVerbIds, activeTenseIds, recordQuestionUsage, targetLength]
   );
 
   // Regenerate when config/override changes
@@ -186,11 +218,19 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       return;
     }
 
-    const nextQ = generateQuestion(
-      activeVerbIds,
-      activeTenseIds,
-      `${question.verbId}:${question.tenseId}`
-    );
+    const forceLesGens =
+      !hasLesGensRef.current && sessionAttempts.length >= lesGensTargetIdxRef.current;
+
+    const nextQ = generateQuestion(activeVerbIds, activeTenseIds, {
+      previousQuestionKey: `${question.verbId}:${question.tenseId}`,
+      previousVerbId: question.verbId,
+      verbPersonCounts: verbPersonCountsRef.current,
+      verbTensePersons: verbTensePersonsRef.current,
+      exactForms: exactFormsRef.current,
+      hasLesGens: hasLesGensRef.current,
+      forceLesGens,
+    });
+    recordQuestionUsage(nextQ);
     setQuestion(nextQ);
     setUserInput('');
     setTimeLeftMs(TIMER_SECONDS * 1000);
@@ -200,7 +240,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     questionStartRef.current = Date.now();
     hasEvaluatedRef.current = false;
     setTimeout(() => inputRef.current?.focus(), 40);
-  }, [activeTenseIds, activeVerbIds, question.tenseId, question.verbId, sessionAttempts.length, targetLength]);
+  }, [activeTenseIds, activeVerbIds, question.tenseId, question.verbId, recordQuestionUsage, sessionAttempts.length, targetLength]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
