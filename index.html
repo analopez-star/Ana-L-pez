@@ -809,10 +809,22 @@
           note: 'En 2.ª persona del plural es «vous dites» (e imperativo «dites»).'
         },
         {
-          id: 'partir', inf: 'partir', esInf: 'partir / irse', aux: 'être', pp: 'parti',
+          id: 'partir', inf: 'partir', esInf: 'marcharse', aux: 'être', pp: 'parti',
           fr: { present: ['pars', 'pars', 'part', 'partons', 'partez', 'partent'], imparfait: frImp('part'), futur_simple: frFut('partir'), conditionnel_present: frCond('partir'), subjonctif_present: ['parte', 'partes', 'parte', 'partions', 'partiez', 'partent'], imperatif: ['pars', 'partons', 'partez'] },
-          es: esIr('part'),
-          note: 'Se conjuga con «être» en los tiempos compuestos (nous sommes partis).'
+          es: {
+            present: ['me marcho', 'te marchas', 'se marcha', 'nos marchamos', 'os marcháis', 'se marchan'],
+            passe_simple: ['me marché', 'te marchaste', 'se marchó', 'nos marchamos', 'os marchasteis', 'se marcharon'],
+            passe_compose: esRC(H_PRES, 'marchado'),
+            imparfait: ['me marchaba', 'te marchabas', 'se marchaba', 'nos marchábamos', 'os marchabais', 'se marchaban'],
+            plus_que_parfait: esRC(H_IMP, 'marchado'),
+            futur_simple: ['me marcharé', 'te marcharás', 'se marchará', 'nos marcharemos', 'os marcharéis', 'se marcharán'],
+            futur_anterieur: esRC(H_FUT, 'marchado'),
+            conditionnel_present: ['me marcharía', 'te marcharías', 'se marcharía', 'nos marcharíamos', 'os marcharíais', 'se marcharían'],
+            conditionnel_passe: esRC(H_COND, 'marchado'),
+            subjonctif_present: ['me marche', 'te marches', 'se marche', 'nos marchemos', 'os marchéis', 'se marchen'],
+            imperatif: ['márchate', 'marchémonos', 'marchaos']
+          },
+          note: 'Se conjuga con «être» en los tiempos compuestos (nous sommes partis) y en francés NO lleva pronombre reflexivo.'
         },
         {
           id: 'sortir', inf: 'sortir', esInf: 'salir', aux: 'être', pp: 'sorti',
@@ -1063,6 +1075,31 @@
           fr: { present: ['crains', 'crains', 'craint', 'craignons', 'craignez', 'craignent'], imparfait: frImp('craign'), futur_simple: frFut('craindr'), conditionnel_present: frCond('craindr'), subjonctif_present: ['craigne', 'craignes', 'craigne', 'craignions', 'craigniez', 'craignent'], imperatif: ['crains', 'craignons', 'craignez'] },
           es: esEr('tem'),
           note: 'Verbo en -aindre (como se plaindre): cambia «nd»→«gn» en plural/imperfecto/subjuntivo y participio «craint».'
+        },
+        {
+          id: 's_en_aller', inf: "s'en aller", esInf: 'irse', reflexive: true, hasEn: true, aux: 'être', pp: 'allé',
+          fr: {
+            present: ['vais', 'vas', 'va', 'allons', 'allez', 'vont'],
+            imparfait: frImp('all'),
+            futur_simple: frFut('ir'),
+            conditionnel_present: frCond('ir'),
+            subjonctif_present: ['aille', 'ailles', 'aille', 'allions', 'alliez', 'aillent'],
+            imperatif: ["va-t'en", 'allons-nous-en', 'allez-vous-en']
+          },
+          es: {
+            present: ['me voy', 'te vas', 'se va', 'nos vamos', 'os vais', 'se van'],
+            passe_simple: ['me fui', 'te fuiste', 'se fue', 'nos fuimos', 'os fuisteis', 'se fueron'],
+            passe_compose: esRC(H_PRES, 'ido'),
+            imparfait: ['me iba', 'te ibas', 'se iba', 'nos íbamos', 'os ibais', 'se iban'],
+            plus_que_parfait: esRC(H_IMP, 'ido'),
+            futur_simple: ['me iré', 'te irás', 'se irá', 'nos iremos', 'os iréis', 'se irán'],
+            futur_anterieur: esRC(H_FUT, 'ido'),
+            conditionnel_present: ['me iría', 'te irías', 'se iría', 'nos iríamos', 'os iríais', 'se irían'],
+            conditionnel_passe: esRC(H_COND, 'ido'),
+            subjonctif_present: ['me vaya', 'te vayas', 'se vaya', 'nos vayamos', 'os vayáis', 'se vayan'],
+            imperatif: ['vete', 'vámonos', 'idos']
+          },
+          note: 'Pronominal con «en» (je m’en vais, tu t’en vas...). En compuestos «en» va delante del auxiliar «être» (je m’en suis allé) y en imperativo es «va-t’en / allons-nous-en / allez-vous-en».'
         }
       ];
 
@@ -1078,9 +1115,9 @@
 
       const PRESETS = [
         { label: 'Esenciales', ids: ['y_avoir', 'falloir', 'etre', 'avoir', 'aller', 'faire', 'parler', 'manger', 'aimer', 'finir', 'choisir'] },
-        { label: 'Irregulares clave', ids: ['etre', 'avoir', 'aller', 'faire', 'pouvoir', 'vouloir', 'devoir', 'savoir', 'voir', 'venir', 'prendre', 'mettre', 'dire', 's_asseoir', 'craindre', 'se_plaindre', 'atteindre'] },
-        { label: 'Pronominales (se...)', ids: ['se_lever', 'se_laver', 's_habiller', 'se_coiffer', 'se_reveiller', 's_asseoir', 'se_plaindre'] },
-        { label: 'Movimiento (être)', ids: ['aller', 'venir', 'partir', 'sortir', 'monter', 'descendre', 'arriver', 'entrer', 'rentrer', 'rester'] },
+        { label: 'Irregulares clave', ids: ['etre', 'avoir', 'aller', 'faire', 'pouvoir', 'vouloir', 'devoir', 'savoir', 'voir', 'venir', 'prendre', 'mettre', 'dire', 's_asseoir', 's_en_aller', 'craindre', 'se_plaindre', 'atteindre'] },
+        { label: 'Pronominales (se...)', ids: ['se_lever', 'se_laver', 's_habiller', 'se_coiffer', 'se_reveiller', 's_asseoir', 's_en_aller', 'se_plaindre'] },
+        { label: 'Movimiento (être)', ids: ['aller', 's_en_aller', 'venir', 'partir', 'sortir', 'monter', 'descendre', 'arriver', 'entrer', 'rentrer', 'rester'] },
         { label: 'Impersonales (il y a / il faut / neiger)', ids: ['y_avoir', 'falloir', 'neiger'] },
         { label: 'Todos', ids: VERBS.map(v => v.id) }
       ];
@@ -1118,13 +1155,14 @@
       const VOWEL_RE = /^[aeiouyàâäéèêëîïôöùûüœæh]/i;
       const REFL_PRON = { je: 'me', tu: 'te', il: 'se', elle: 'se', on: 'se', nous: 'nous', vous: 'vous', ils: 'se', elles: 'se', 'les gens': 'se' };
       const mascPl = (pp) => (pp.endsWith('s') ? pp : `${pp}s`);
-      const combinePron = (p, v, reflexive = false) => {
+      const combinePron = (p, v, reflexive = false, hasEn = false) => {
+        const target = hasEn ? `en ${v}` : v;
         if (reflexive) {
           const rp = REFL_PRON[p] || 'se';
-          const joined = ((rp === 'me' || rp === 'te' || rp === 'se') && VOWEL_RE.test(v)) ? `${rp[0]}'${v}` : `${rp} ${v}`;
+          const joined = ((rp === 'me' || rp === 'te' || rp === 'se') && VOWEL_RE.test(target)) ? `${rp[0]}'${target}` : `${rp} ${target}`;
           return `${p} ${joined}`;
         }
-        return (p === 'je' && VOWEL_RE.test(v)) ? `j'${v}` : `${p} ${v}`;
+        return (p === 'je' && VOWEL_RE.test(target)) ? `j'${target}` : `${p} ${target}`;
       };
       const isValidPair = (verb, tenseId) => tenseId !== 'imperatif' || (!verb.impersonal && Boolean(verb.fr.imperatif));
 
@@ -1304,12 +1342,13 @@
 
         const isCompound = ['passe_compose', 'plus_que_parfait', 'futur_anterieur', 'conditionnel_passe'].includes(frKey);
         const isRefl = Boolean(verb.reflexive);
+        const hasEn = Boolean(verb.hasEn);
         let canonical = '';
         let accepted = [];
 
         if (isCompound) {
           const auxForm = AUX_FORMS[verb.aux][frKey][conjIdx];
-          const pref = combinePron(frPron, auxForm, isRefl);
+          const pref = combinePron(frPron, auxForm, isRefl, hasEn);
           const pp = verb.pp;
           if (verb.aux === 'être') {
             if (pIdx === 2) { canonical = fem ? `${pref} ${pp}e` : `${pref} ${pp}`; accepted = [canonical]; }
@@ -1327,9 +1366,9 @@
             accepted = [canonical];
           }
         } else {
-          canonical = combinePron(frPron, verb.fr[frKey][conjIdx], isRefl);
+          canonical = combinePron(frPron, verb.fr[frKey][conjIdx], isRefl, hasEn);
           accepted = [canonical];
-          const altForm = verb.altFr && verb.altFr[frKey] ? combinePron(frPron, verb.altFr[frKey][conjIdx], isRefl) : null;
+          const altForm = verb.altFr && verb.altFr[frKey] ? combinePron(frPron, verb.altFr[frKey][conjIdx], isRefl, hasEn) : null;
           if (altForm && !accepted.includes(altForm)) accepted.push(altForm);
           if (frKey === 'subjonctif_present') {
             accepted.slice().forEach(form => {

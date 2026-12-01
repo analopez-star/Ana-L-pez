@@ -40,20 +40,22 @@ function mascPluralParticiple(pp: string): string {
 export function combinePronounAndVerb(
   pronoun: string,
   verbForm: string,
-  reflexive = false
+  reflexive = false,
+  hasEn = false
 ): string {
+  const target = hasEn ? `en ${verbForm}` : verbForm;
   if (reflexive) {
     const rp = REFL_PRON[pronoun] ?? 'se';
     const joined =
-      (rp === 'me' || rp === 'te' || rp === 'se') && STARTS_WITH_VOWEL_OR_MUTE_H.test(verbForm)
-        ? `${rp[0]}'${verbForm}`
-        : `${rp} ${verbForm}`;
+      (rp === 'me' || rp === 'te' || rp === 'se') && STARTS_WITH_VOWEL_OR_MUTE_H.test(target)
+        ? `${rp[0]}'${target}`
+        : `${rp} ${target}`;
     return `${pronoun} ${joined}`;
   }
-  if (pronoun === 'je' && STARTS_WITH_VOWEL_OR_MUTE_H.test(verbForm)) {
-    return `j'${verbForm}`;
+  if (pronoun === 'je' && STARTS_WITH_VOWEL_OR_MUTE_H.test(target)) {
+    return `j'${target}`;
   }
-  return `${pronoun} ${verbForm}`;
+  return `${pronoun} ${target}`;
 }
 
 export function isValidVerbTense(verb: VerbDefinition, tenseId: TenseId): boolean {
@@ -482,6 +484,7 @@ export function generateQuestion(
     frenchKey === 'futur_anterieur' ||
     frenchKey === 'conditionnel_passe';
   const isReflexive = Boolean(verb.reflexive);
+  const hasEn = Boolean(verb.hasEn);
 
   let canonicalFrench = '';
   const acceptedFrenchForms: string[] = [];
@@ -490,7 +493,7 @@ export function generateQuestion(
     const auxForm = getAuxiliaryArray(verb.auxiliary, frenchKey)[conjugationIndex];
     const baseParticiple = verb.participePasse;
     const mascPluralPp = mascPluralParticiple(baseParticiple);
-    const prefix = combinePronounAndVerb(frenchPronoun, auxForm, isReflexive);
+    const prefix = combinePronounAndVerb(frenchPronoun, auxForm, isReflexive, hasEn);
 
     if (verb.auxiliary === 'être') {
       if (personIndex === 2) {
@@ -535,7 +538,7 @@ export function generateQuestion(
   } else {
     const frSimpleArray = verb.fr[frenchKey as keyof typeof verb.fr] as string[];
     const frVerbForm = frSimpleArray[conjugationIndex];
-    canonicalFrench = combinePronounAndVerb(frenchPronoun, frVerbForm, isReflexive);
+    canonicalFrench = combinePronounAndVerb(frenchPronoun, frVerbForm, isReflexive, hasEn);
     acceptedFrenchForms.push(canonicalFrench);
 
     const altArray = verb.altFr?.[frenchKey as keyof NonNullable<VerbDefinition['altFr']>];
@@ -543,7 +546,8 @@ export function generateQuestion(
       const altForm = combinePronounAndVerb(
         frenchPronoun,
         altArray[conjugationIndex],
-        isReflexive
+        isReflexive,
+        hasEn
       );
       if (!acceptedFrenchForms.includes(altForm)) {
         acceptedFrenchForms.push(altForm);

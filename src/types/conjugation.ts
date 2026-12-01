@@ -39,6 +39,7 @@ export interface VerbDefinition {
   level: 'basico' | 'intermedio' | 'avanzado';
   impersonal?: boolean;
   reflexive?: boolean;
+  hasEn?: boolean;
   auxiliary: 'avoir' | 'être';
   participePasse: string;
   /** French forms for simple tenses: arrays of 6 [je, tu, il/elle/on, nous, vous, ils/elles] or single string for impersonal */
